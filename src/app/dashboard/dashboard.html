@@ -1,0 +1,196 @@
+<div class="container dashboard-container">
+
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  }
+
+  @if (error) {
+    <div class="alert alert-danger text-center">
+      Failed to load users.
+    </div>
+  }
+ 
+
+ <div class="container-fluid dashboard-container">
+
+  @if (!loading && !error) {
+
+    <!-- FILTER SECTION -->
+    <div class="filter-card">
+
+      <div class="filter-group">
+        <label>Company</label>
+        <select class="form-select"
+                [(ngModel)]="selectedCompany"
+                (change)="applyFilters()">
+          <option value="All">All</option>
+          @for (company of companies; track $index) {
+            <option [value]="company">{{ company }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Website</label>
+        <select class="form-select"
+                [(ngModel)]="selectedWebsite"
+                (change)="applyFilters()">
+          <option value="All">All</option>
+          @for (site of websites; track $index) {
+            <option [value]="site">{{ site }}</option>
+          }
+        </select>
+      </div>
+
+        <div class="filter-group">
+          <label>Phone</label>
+          <select class="form-select"
+                  [(ngModel)]="selectedPhone"
+                  (change)="applyFilters()">
+            <option value="All">All</option>
+            @for (phone of phones; track $index) {
+              <option [value]="phone">{{ phone }}</option>
+            }
+          </select>
+        </div>
+
+      <div class="total-count">
+        Total: {{ filteredData.length }}
+      </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="table-card">
+
+      <div class="table-responsive">
+        <table class="table modern-table">
+
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Company</th>
+              <th>Website</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of paginatedData; track $index; let i = $index) {
+              <tr>
+                <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone }}</td>
+                <td>{{ user.company?.name }}</td>
+                <td>{{ user.website }}</td>
+                <td>
+                  <button class="btn btn-edit"
+                          (click)="selectUser(user)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination-box">
+        <button class="btn btn-outline-secondary"
+                (click)="previousPage()"
+                [disabled]="currentPage === 1">
+          Previous
+        </button>
+
+        <span>
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <button class="btn btn-outline-secondary"
+                (click)="nextPage()"
+                [disabled]="currentPage === totalPages">
+          Next
+        </button>
+      </div>
+
+    </div>
+  }
+
+</div>
+
+
+<!-- ===== MODAL ===== -->
+<!-- ===== EDIT MODAL ===== -->
+@if (selectedUser) {
+
+  <div style="
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1050;
+  ">
+
+    <div class="bg-white p-4 rounded shadow"
+         style="width: 600px; max-height: 90vh; overflow-y: auto;">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Edit User</h4>
+        <button class="btn-close" (click)="selectedUser = null"></button>
+      </div>
+
+      <div class="mb-2">
+        <label>Name</label>
+        <input class="form-control" [(ngModel)]="selectedUser.name">
+      </div>
+
+      <div class="mb-2">
+        <label>Email</label>
+        <input class="form-control" [(ngModel)]="selectedUser.email">
+      </div>
+
+      <div class="mb-2">
+        <label>Phone</label>
+        <input class="form-control" [(ngModel)]="selectedUser.phone">
+      </div>
+
+      <div class="mb-2">
+        <label>Company</label>
+        <input class="form-control" [(ngModel)]="selectedUser.company.name">
+      </div>
+
+      <div class="text-end mt-3">
+        <button class="btn btn-success me-2"
+                (click)="saveUser()">
+          Save
+        </button>
+
+        <button class="btn btn-secondary"
+                (click)="selectedUser = null">
+          Cancel
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+}
+<app-stat-card title="Total Users" [value]="filteredData.length"></app-stat-card>
+
+<app-recent-list title="Recent Users" [items]="filteredData"></app-recent-list>
+
+<app-chart-card title="User Chart"></app-chart-card>

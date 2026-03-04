@@ -1,0 +1,14 @@
+.navbar {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.navbar .btn {
+  border-radius: 20px;
+  padding: 6px 15px;
+  transition: 0.3s;
+}
+
+.navbar .btn:hover {
+  background: white;
+  color: #111827 !important;
+}
